@@ -31,8 +31,8 @@ probado y respaldado por evidencia verificable, con historial de commits simple.
 | `21b0504` | feat | API SecureNotes con controles de seguridad |
 | `33059fe` | build | Contenedor seguro y monitoreo con Prometheus/Grafana |
 | `5a5f6bc` | ci | Jenkins, OWASP ZAP, Dependabot y pruebas automatizadas |
-| `pendiente` | docs | Documentación, trazabilidad e informe Eva3 |
-| `pendiente` | fix | Endurecimiento de cabeceras y respuestas de error |
+| `b520c7f` | fix | Endurecimiento de cabeceras, errores y respuestas 404 |
+| `efce1ac` | docs | Documentación, trazabilidad e informe Eva3 |
 
 > Los commits son simples y agrupados por propósito, según lo solicitado.
 
