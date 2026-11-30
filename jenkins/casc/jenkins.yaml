@@ -1,0 +1,62 @@
+jenkins:
+  systemMessage: "SecureNotes DevSecOps - Pipeline EV3 (OCY1102)"
+  numExecutors: 2
+  scmCheckoutRetryCount: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: NODE_ENV
+            value: test
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: securenotes-jwt-secret
+              secret: "${JWT_SECRET}"
+              description: "Secreto JWT para el entorno de staging"
+          - string:
+              scope: GLOBAL
+              id: securenotes-csrf-secret
+              secret: "${CSRF_SECRET}"
+              description: "Secreto CSRF para el entorno de staging"
+          - string:
+              scope: GLOBAL
+              id: securenotes-grafana-admin
+              secret: "${GRAFANA_ADMIN_PASSWORD}"
+              description: "Password admin de Grafana"
+
+jobs:
+  - script: |
+      pipelineJob('securenotes-cicd') {
+        description('Pipeline DevSecOps: build, SCA, SAST, tests, Docker, Trivy, despliegue, ZAP y monitoreo.')
+        keepDependencies(false)
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/RGCL3dx/Portafolio_Ciberseguridad_EV3.git')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+        triggers {
+          scm('H/5 * * * *')
+        }
+      }

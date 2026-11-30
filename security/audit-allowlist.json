@@ -1,0 +1,4 @@
+{
+  "description": "Excepciones justificadas temporalmente para el quality gate de dependencias. Cada entrada debe incluir paquete, motivo y fecha de expiración.",
+  "allow": []
+}

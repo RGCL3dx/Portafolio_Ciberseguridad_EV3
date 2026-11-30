@@ -1,0 +1,13 @@
+configuration-as-code
+credentials-binding
+docker-workflow
+git
+htmlpublisher
+job-dsl
+junit
+pipeline-stage-view
+timestamper
+ws-cleanup
+build-timeout
+ansicolor
+workflow-aggregator

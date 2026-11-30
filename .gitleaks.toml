@@ -1,0 +1,13 @@
+title = "SecureNotes DevSecOps"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "La aplicación legacy contiene vulnerabilidades deliberadas usadas como linea base academica; no es codigo desplegable."
+paths = [
+  '''legacy/vulnerable-app/server.js''',
+  '''legacy/vulnerable-app/README.md''',
+  '''docs/''',
+  '''reports/dependency/'''
+]

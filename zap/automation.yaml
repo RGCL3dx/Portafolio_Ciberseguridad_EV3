@@ -1,0 +1,54 @@
+env:
+  contexts:
+    - name: securenotes
+      urls:
+        - "http://app:3000"
+      includePaths:
+        - "http://app:3000/api/.*"
+        - "http://app:3000/healthz"
+      excludePaths:
+        - "http://app:3000/metrics"
+      authentication:
+        method: "json"
+        parameters:
+          loginUrl: "http://app:3000/api/auth/login"
+          loginRequestData: "{\"email\":\"%username%\",\"password\":\"%password%\"}"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+
+  - type: spider
+    parameters:
+      context: securenotes
+      maxDuration: 3
+      maxDepth: 5
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: activeScan
+    parameters:
+      context: securenotes
+      maxRuleDurationInMins: 2
+      maxScanDurationInMins: 10
+      threadPerHost: 5
+
+  - type: report
+    parameters:
+      template: "traditional-json"
+      reportDir: "/zap/wrk"
+      reportFile: "zap-automation-report.json"
+
+  - type: report
+    parameters:
+      template: "traditional-html"
+      reportDir: "/zap/wrk"
+      reportFile: "zap-automation-report.html"

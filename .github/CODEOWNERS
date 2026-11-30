@@ -1,0 +1,9 @@
+# Propietarios de código
+* @RGCL3dx
+
+# Controles críticos
+/Jenkinsfile @RGCL3dx
+/.github/ @RGCL3dx
+/security/ @RGCL3dx
+/app/src/middleware/ @RGCL3dx
+/monitoring/ @RGCL3dx

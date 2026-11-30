@@ -11,8 +11,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --experimental-test-coverage",
-    "test:ci": "node --test --test-reporter=junit --test-reporter-destination=../reports/junit.xml --experimental-test-coverage",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=60 --test-coverage-functions=80",
+    "test:ci": "node --test --test-reporter=junit --test-reporter-destination=../reports/junit.xml --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=60 --test-coverage-functions=80",
     "lint": "eslint . --max-warnings 0",
     "lint:json": "eslint . --format json --output-file ../reports/eslint.json",
     "audit": "npm audit --audit-level=high",
