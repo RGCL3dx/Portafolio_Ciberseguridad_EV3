@@ -438,6 +438,11 @@ controlada: CORS, XSS reflejado, path traversal, SSRF, command injection y
 prototype pollution. La configuración JWT seguía siendo insegura aunque la
 librería rechazara el token sin firma.
 
+![Reporte ZAP de la línea base vulnerable](evidencias/zap-legacy-report.png)
+
+*Figura 8.1 — Reporte ZAP sobre el código vulnerable: 2 medios, 2 bajos y 1
+informativo.*
+
 ### 8.4 Resultados sobre la versión corregida
 
 ```text
@@ -461,11 +466,10 @@ OWASP ZAP: 0 altas, 0 medias, 0 bajas, 1 informativas
 |-------|--------|---------------|
 | 10049 | Non-Storable Content | La API usa `Cache-Control: no-store` intencionalmente |
 
-> **Figura 8.1** — Reporte HTML de ZAP.
-> `docs/evidencias/zap-report.png`
+![Reporte ZAP de la versión corregida](evidencias/zap-report.png)
 
-> **Figura 8.2** — Detalle de alertas.
-> `docs/evidencias/zap-alertas.png`
+*Figura 8.2 — Reporte ZAP sobre la versión corregida: 0 altas, 0 medias y 0
+bajas.*
 
 ## 9. Monitorización con Grafana y Prometheus
 
@@ -518,17 +522,18 @@ Métricas tras tráfico de demostración:
   security_events_total{type="rate_limit_exceeded",severity="warn"} 1
 ```
 
-> **Figura 9.1** — Dashboard de Grafana.
-> `docs/evidencias/grafana-dashboard.png`
+![Dashboard de Grafana con métricas de seguridad](evidencias/grafana-dashboard.png)
 
-> **Figura 9.2** — Panel de autenticación y rate limiting.
-> `docs/evidencias/grafana-auth.png`
+*Figura 9.1 — Dashboard `SecureNotes — Seguridad y Operación` con
+disponibilidad, tráfico, latencia e intentos de autenticación.*
 
-> **Figura 9.3** — Targets de Prometheus.
-> `docs/evidencias/prometheus-targets.png`
+![Targets de Prometheus en estado UP](evidencias/prometheus-targets.png)
 
-> **Figura 9.4** — Reglas de alerta.
-> `docs/evidencias/prometheus-alerts.png`
+*Figura 9.2 — Targets `securenotes` y `prometheus` en estado UP.*
+
+![Reglas de alerta cargadas en Prometheus](evidencias/prometheus-alerts.png)
+
+*Figura 9.3 — Siete reglas de alerta de seguridad cargadas.*
 
 ## 10. Gestión de dependencias con Dependabot
 
