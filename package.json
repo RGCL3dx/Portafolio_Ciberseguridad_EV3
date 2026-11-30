@@ -1,0 +1,23 @@
+{
+  "name": "portafolio-ciberseguridad-ev3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pipeline DevSecOps con Jenkins, Docker, OWASP ZAP, Grafana y Dependabot para SecureNotes",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "install:app": "npm --prefix app ci",
+    "start": "npm --prefix app start",
+    "lint": "npm --prefix app run lint",
+    "test": "npm --prefix app test",
+    "audit": "npm --prefix app run audit",
+    "verify": "node scripts/verify.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "wait": "node scripts/wait-for.mjs",
+    "zap": "node scripts/zap-scan.mjs",
+    "stack:up": "docker compose up -d --build",
+    "stack:down": "docker compose down -v"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "securenotes-vulnerable-legacy",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Código deliberadamente vulnerable usado como línea base para la revisión de seguridad EV3. NO EJECUTAR EN PRODUCCIÓN.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "0.21.1",
+    "cors": "2.8.5",
+    "ejs": "3.1.6",
+    "express": "4.16.0",
+    "jsonwebtoken": "8.5.0",
+    "lodash": "4.17.15",
+    "minimist": "1.2.0",
+    "mysql": "2.18.1"
+  }
+}
