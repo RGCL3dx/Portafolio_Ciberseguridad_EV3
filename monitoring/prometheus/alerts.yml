@@ -1,0 +1,82 @@
+groups:
+  - name: securenotes-security
+    rules:
+      - alert: SecureNotesDown
+        expr: up{job="securenotes"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "SecureNotes no responde"
+          description: "Prometheus no puede recolectar métricas de la API desde hace 1 minuto."
+
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "Tasa de errores 5xx superior al 5%"
+          description: "La proporción de respuestas 5xx supera el umbral durante 5 minutos."
+
+      - alert: BruteForceSuspected
+        expr: sum(rate(auth_attempts_total{result="failure"}[5m])) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+          category: authentication
+        annotations:
+          summary: "Posible ataque de fuerza bruta"
+          description: "Más de 0.5 fallos de autenticación por segundo en los últimos 5 minutos."
+
+      - alert: RateLimitSpike
+        expr: sum(rate(rate_limit_hits_total[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          category: abuse
+        annotations:
+          summary: "Aumento de peticiones bloqueadas por rate limiting"
+          description: "Se supera 1 bloqueo por segundo de forma sostenida."
+
+      - alert: SecurityEventSpike
+        expr: sum(rate(security_events_total{severity=~"warn|error|critical"}[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Incremento anómalo de eventos de seguridad"
+          description: "Se registran más de 2 eventos de seguridad por segundo con severidad warn o superior."
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket[5m]))
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "Latencia p95 superior a 1 segundo"
+          description: "El percentil 95 de latencia supera 1s durante 10 minutos."
+
+      - alert: CsrfOrAuthzFailures
+        expr: |
+          sum(rate(security_events_total{type=~"csrf_rejected|authz_denied|path_traversal_blocked"}[5m])) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Intentos repetidos de abuso de autorización/CSRF"
+          description: "Se detectan intentos sostenidos de CSRF, IDOR o path traversal."
