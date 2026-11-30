@@ -1,0 +1,7 @@
+# Reglas de OWASP ZAP para el baseline (formato: <pluginid>\t<IGNORE|WARN|FAIL>\t<regex URL>).
+#
+# 10049: la API responde con Cache-Control: no-store de forma intencional para
+# impedir que proxies y navegadores almacenen respuestas con datos de sesión.
+# El hallazgo es informativo y su mitigación es precisamente la cabecera que lo
+# genera, por lo que se acepta como riesgo residual documentado.
+10049	IGNORE	.*

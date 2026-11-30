@@ -27,11 +27,14 @@ const reportDir = path.resolve('reports', 'zap');
 fs.mkdirSync(reportDir, { recursive: true });
 
 const script = mode === 'full' ? 'zap-full-scan.py' : 'zap-baseline.py';
+const rulesFile = path.resolve('zap', 'rules.tsv');
 const dockerArgs = [
   'run',
   '--rm',
   '-v',
   `${reportDir}:/zap/wrk:rw`,
+  '-v',
+  `${path.dirname(rulesFile)}:/zap/config:ro`,
   'ghcr.io/zaproxy/zaproxy:stable',
   script,
   '-t',
@@ -42,6 +45,8 @@ const dockerArgs = [
   'zap-report.json',
   '-w',
   'zap-report.md',
+  '-c',
+  '/zap/config/rules.tsv',
   '-I'
 ];
 

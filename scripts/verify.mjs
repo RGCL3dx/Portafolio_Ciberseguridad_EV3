@@ -6,12 +6,26 @@ import path from 'node:path';
  * Verificación local completa: instalación, lint, pruebas y auditoría.
  * Uso: node scripts/verify.mjs
  */
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const reportsDir = path.resolve('reports', 'dependency');
 fs.mkdirSync(reportsDir, { recursive: true });
 
+// Se invoca npm a través de su CLI en Node para evitar problemas de shell en
+// Windows y mantener el mismo comportamiento en Linux/macOS.
+const npmCli = path.join(
+  path.dirname(process.execPath),
+  'node_modules',
+  'npm',
+  'bin',
+  'npm-cli.js'
+);
+const npmCommand = fs.existsSync(npmCli) ? process.execPath : 'npm';
+
+function npmArgs(args) {
+  return fs.existsSync(npmCli) ? [npmCli, ...args] : args;
+}
+
 function run(command, args, options = {}) {
-  console.log(`\n$ ${command} ${args.join(' ')}`);
+  console.log(`\n$ npm ${args.join(' ')}`);
   const result = spawnSync(command, args, {
     stdio: 'inherit',
     ...options
@@ -27,14 +41,14 @@ function run(command, args, options = {}) {
 }
 
 if (!fs.existsSync(path.resolve('app', 'node_modules'))) {
-  run(npm, ['--prefix', 'app', 'ci', '--no-audit', '--no-fund']);
+  run(npmCommand, npmArgs(['--prefix', 'app', 'ci', '--no-audit', '--no-fund']));
 }
 
-run(npm, ['--prefix', 'app', 'run', 'lint']);
-run(npm, ['--prefix', 'app', 'test']);
+run(npmCommand, npmArgs(['--prefix', 'app', 'run', 'lint']));
+run(npmCommand, npmArgs(['--prefix', 'app', 'test']));
 
 console.log('\n$ npm --prefix app audit --json');
-const audit = spawnSync(npm, ['--prefix', 'app', 'audit', '--json'], {
+const audit = spawnSync(npmCommand, npmArgs(['--prefix', 'app', 'audit', '--json']), {
   encoding: 'utf8'
 });
 const auditFile = path.join(reportsDir, 'app-audit.json');

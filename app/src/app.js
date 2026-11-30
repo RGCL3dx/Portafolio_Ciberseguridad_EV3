@@ -60,6 +60,7 @@ export function createApp({ config, db, logger }) {
         : false,
       frameguard: { action: 'deny' },
       referrerPolicy: { policy: 'no-referrer' },
+      crossOriginEmbedderPolicy: { policy: 'require-corp' },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -146,6 +147,32 @@ export function createApp({ config, db, logger }) {
 
   app.get('/healthz', (req, res) => {
     res.json({ status: 'ok', service: 'securenotes-api' });
+  });
+
+  app.get('/', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      service: 'securenotes-api',
+      status: 'ok',
+      health: '/healthz',
+      metrics: '/metrics'
+    });
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml');
+    res.set('Cache-Control', 'no-store');
+    res.send(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n'
+    );
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain');
+    res.set('Cache-Control', 'no-store');
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    res.send('User-agent: *\nDisallow: /\n');
   });
 
   app.get('/readyz', (req, res) => {

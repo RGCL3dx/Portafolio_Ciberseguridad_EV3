@@ -15,7 +15,7 @@ data/
 *.db-wal
 *.db-shm
 
-# Artefactos de ejecución
+# Artefactos de ejecucion
 logs/
 coverage/
 .nyc_output/
@@ -26,6 +26,7 @@ reports/npm-audit.json
 reports/zap/*.html
 reports/zap/*.json
 reports/zap/*.md
+reports/zap/zap.yaml
 reports/trivy/
 reports/semgrep/
 
