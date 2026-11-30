@@ -595,6 +595,8 @@ Cada requisito de la pauta está mapeado en `docs/07-trazabilidad.md` con:
 ### 11.3 Historial de commits
 
 ```text
+docs: actualiza hashes en la matriz de trazabilidad
+test: agrega pruebas de explotacion sobre la linea base vulnerable
 docs: agrega documentacion, trazabilidad e informe Eva3
 fix: endurece cabeceras, errores y respuestas 404
 ci: integra Jenkins, OWASP ZAP, Dependabot y pruebas automatizadas
