@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "application": "securenotes-api",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "informational": 0
+  },
+  "controls": [
+    "Autenticación con bcrypt (coste 12) y JWT firmado HS256",
+    "Cookies HttpOnly, SameSite=Strict y Secure en producción",
+    "Protección CSRF double-submit con HMAC",
+    "Validación de entrada con Zod y consultas SQL parametrizadas",
+    "Sanitización de contenido y escape JSON",
+    "Cabeceras de seguridad con Helmet y CSP",
+    "Rate limiting global y de autenticación",
+    "Registro de auditoría estructurado y métricas Prometheus"
+  ]
+}

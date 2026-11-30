@@ -1,0 +1,41 @@
+{
+  "name": "securenotes-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API SecureNotes: versión remediada del código vulnerable usado en la Evaluación Parcial N°3",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --experimental-test-coverage",
+    "test:ci": "node --test --test-reporter=junit --test-reporter-destination=../reports/junit.xml --experimental-test-coverage",
+    "lint": "eslint . --max-warnings 0",
+    "lint:json": "eslint . --format json --output-file ../reports/eslint.json",
+    "audit": "npm audit --audit-level=high",
+    "audit:json": "npm audit --json"
+  },
+  "dependencies": {
+    "@prometheus-io/client": "^0.16.1",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "sanitize-html": "^2.18.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.14.0"
+  }
+}
