@@ -117,7 +117,9 @@ app.get('/api/logs', (req, res) => {
   res.send(content);
 });
 
-app.listen(3001, () => {
+const PORT = Number(process.env.PORT ?? 3001);
+
+app.listen(PORT, () => {
   // VULNERABILIDAD: información interna en logs y sin logging estructurado.
-  console.log('Legacy vulnerable app en http://localhost:3001');
+  console.log(`Legacy vulnerable app en http://localhost:${PORT}`);
 });

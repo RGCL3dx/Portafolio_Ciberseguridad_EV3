@@ -9,8 +9,10 @@ import path from 'node:path';
  *   node scripts/zap-scan.mjs [baseline|full]
  *
  * Variables:
- *   ZAP_TARGET  URL objetivo (default http://127.0.0.1:3000 o host.docker.internal)
- *   ZAP_MODE    baseline | full (alternativa al argumento)
+ *   ZAP_TARGET      URL objetivo (default http://127.0.0.1:3000 o host.docker.internal)
+ *   ZAP_MODE        baseline | full (alternativa al argumento)
+ *   ZAP_REPORT_DIR  carpeta de reportes (default reports/zap)
+ *   ZAP_NETWORK     red Docker a la que unir el contenedor de ZAP
  */
 const mode = process.argv[2] ?? process.env.ZAP_MODE ?? 'baseline';
 const isWindows = process.platform === 'win32';
@@ -23,7 +25,7 @@ if (!['baseline', 'full'].includes(mode)) {
   process.exit(2);
 }
 
-const reportDir = path.resolve('reports', 'zap');
+const reportDir = path.resolve(process.env.ZAP_REPORT_DIR ?? path.join('reports', 'zap'));
 fs.mkdirSync(reportDir, { recursive: true });
 
 const script = mode === 'full' ? 'zap-full-scan.py' : 'zap-baseline.py';
@@ -50,8 +52,11 @@ const dockerArgs = [
   '-I'
 ];
 
-// En Linux se usa la red del host para alcanzar la app publicada en localhost.
-if (!isWindows) {
+// Si se indica una red, ZAP se une a ella para alcanzar el objetivo por nombre.
+// En Linux, sin red explícita, se usa la red del host.
+if (process.env.ZAP_NETWORK) {
+  dockerArgs.splice(2, 0, '--network', process.env.ZAP_NETWORK);
+} else if (!isWindows) {
   dockerArgs.splice(2, 0, '--network', 'host');
 }
 

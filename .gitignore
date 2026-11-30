@@ -27,6 +27,8 @@ reports/zap/*.html
 reports/zap/*.json
 reports/zap/*.md
 reports/zap/zap.yaml
+reports/zap-legacy/*.html
+reports/zap-legacy/zap.yaml
 reports/trivy/
 reports/semgrep/
 

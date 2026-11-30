@@ -43,3 +43,32 @@ npm audit --json > ../../reports/dependency/legacy-audit.json
 ```
 
 El resultado se conserva como evidencia en `reports/dependency/`.
+
+## Ejecución aislada para pruebas de seguridad
+
+```bash
+docker build -t securenotes-legacy:local legacy/vulnerable-app
+docker run -d --name securenotes-legacy --network securenotes_securenet \
+  -p 127.0.0.1:3200:3001 securenotes-legacy:local
+
+LEGACY_BASE_URL=http://127.0.0.1:3200 \
+LEGACY_INTERNAL_URL=http://127.0.0.1:3001 \
+node scripts/legacy-exploit-demo.mjs
+
+ZAP_TARGET=http://securenotes-legacy:3001 \
+ZAP_REPORT_DIR=reports/zap-legacy \
+ZAP_NETWORK=securenotes_securenet \
+node scripts/zap-scan.mjs baseline
+```
+
+Resultados reales:
+
+- Explotación controlada: **6/7** vulnerabilidades reproducidas.
+- ZAP baseline: **0 altas, 2 medias, 2 bajas, 1 informativa**.
+- Hallazgo adicional: caída del proceso por promesa no capturada (CWE-248).
+
+Los reportes quedan en `reports/zap-legacy/`. Detener y eliminar el contenedor:
+
+```bash
+docker rm -f securenotes-legacy
+```

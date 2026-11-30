@@ -184,7 +184,57 @@ OWASP ZAP: 0 altas, 0 medias, 0 bajas, 1 informativas
 El hallazgo informativo corresponde a la regla 10049 (*Non-Storable Content*),
 ignorada con justificación en `zap/rules.tsv`.
 
-## 11. Comandos de reproducción
+## 11. Pruebas sobre la línea base vulnerable
+
+### 11.1 Explotación controlada
+
+```text
+[VULNERABLE] CORS permisivo (CWE-942): Access-Control-Allow-Origin: *
+[VULNERABLE] XSS reflejado (CWE-79): El cuerpo contiene el script sin escapar (HTTP 200)
+[VULNERABLE] Path traversal (CWE-22): Se obtuvo package.json fuera del directorio permitido (HTTP 200)
+[VULNERABLE] SSRF (CWE-918): El servidor accedió a un recurso interno (HTTP 200)
+[VULNERABLE] Command injection (CWE-78): Se ejecutó "echo ZAP_INJECTED" en el servidor (HTTP 200)
+[NO REPRODUCIDO] JWT alg=none (CWE-347): Token sin firma procesado con HTTP 500
+[VULNERABLE] Prototype pollution (CWE-1321): El endpoint procesa configuraciones con __proto__ (HTTP 200)
+
+Resumen: 6/7 vulnerabilidades reproducidas en la línea base.
+```
+
+Comando:
+
+```bash
+docker build -t securenotes-legacy:local legacy/vulnerable-app
+docker run -d --name securenotes-legacy --network securenotes_securenet \
+  -p 127.0.0.1:3200:3001 securenotes-legacy:local
+LEGACY_BASE_URL=http://127.0.0.1:3200 \
+LEGACY_INTERNAL_URL=http://127.0.0.1:3001 \
+node scripts/legacy-exploit-demo.mjs
+```
+
+### 11.2 ZAP baseline sobre el código vulnerable
+
+```text
+FAIL-NEW: 0   FAIL-INPROG: 0   WARN-NEW: 4   WARN-INPROG: 0
+INFO: 0       IGNORE: 1       PASS: 63
+OWASP ZAP: 0 altas, 2 medias, 2 bajas, 1 informativas
+```
+
+Artefactos en `reports/zap-legacy/`.
+
+### 11.3 Caída por promesa no capturada
+
+Al invocar `/api/fetch` con un destino inalcanzable, el proceso legacy termina:
+
+```text
+Error: connect ECONNREFUSED 127.0.0.1:3200
+  code: 'ECONNREFUSED',
+  ...
+Node.js v24.22.3
+```
+
+Clasificado como CWE-248 y corregido en la versión segura.
+
+## 12. Comandos de reproducción
 
 ```bash
 # Entorno
@@ -209,7 +259,7 @@ curl -fsS http://127.0.0.1:3000/metrics
 curl -fsS http://127.0.0.1:9090/api/v1/targets
 ```
 
-## 12. Limitaciones de la verificación local
+## 13. Limitaciones de la verificación local
 
 - Jenkins no se ejecutó en este equipo porque requiere el socket Docker en
   Linux/WSL2; su configuración se validó con `docker compose config` y análisis

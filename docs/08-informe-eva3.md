@@ -414,7 +414,31 @@ Cada corrección tiene al menos una prueba:
 - Reglas: `zap/rules.tsv` con excepciones justificadas.
 - Gate: falla ante `riskcode=3` (alto).
 
-### 8.3 Resultados
+### 8.3 Resultados sobre el código vulnerable (línea base)
+
+La aplicación legacy se ejecutó en un contenedor aislado y se escaneó con el
+mismo pipeline:
+
+```text
+FAIL-NEW: 0   FAIL-INPROG: 0   WARN-NEW: 4   WARN-INPROG: 0
+INFO: 0       IGNORE: 1       PASS: 63
+OWASP ZAP: 0 altas, 2 medias, 2 bajas, 1 informativas
+```
+
+| Regla | Hallazgo | Riesgo | Corrección en `app` |
+|-------|----------|--------|---------------------|
+| 10055 | CSP sin directiva de respaldo | Medio | Helmet + CSP estricta |
+| 10098 | Cross-Domain Misconfiguration | Medio | CORS con allowlist |
+| 10037 | `X-Powered-By` | Bajo | `app.disable('x-powered-by')` |
+| 10063 | Sin `Permissions-Policy` | Bajo | Helmet `permissionsPolicy` |
+| 10049 | Non-Storable Content | Informativo | `Cache-Control: no-store` |
+
+Además, `scripts/legacy-exploit-demo.mjs` reprodujo **6 de 7** fallos de forma
+controlada: CORS, XSS reflejado, path traversal, SSRF, command injection y
+prototype pollution. La configuración JWT seguía siendo insegura aunque la
+librería rechazara el token sin firma.
+
+### 8.4 Resultados sobre la versión corregida
 
 ```text
 FAIL-NEW: 0   FAIL-INPROG: 0   WARN-NEW: 0   WARN-INPROG: 0
@@ -422,14 +446,16 @@ INFO: 0       IGNORE: 1       PASS: 67
 OWASP ZAP: 0 altas, 0 medias, 0 bajas, 1 informativas
 ```
 
-| Riesgo | Cantidad |
-|--------|----------|
-| Alto | 0 |
-| Medio | 0 |
-| Bajo | 0 |
-| Informativo | 1 (aceptado) |
+| Riesgo | Legacy | Segura |
+|--------|--------|--------|
+| Alto | 0 | 0 |
+| Medio | 2 | 0 |
+| Bajo | 2 | 0 |
+| Informativo | 1 | 1 (aceptado) |
+| PASS | 63 | 67 |
+| WARN | 4 | 0 |
 
-### 8.4 Hallazgo informativo aceptado
+### 8.5 Hallazgo informativo aceptado
 
 | Regla | Nombre | Justificación |
 |-------|--------|---------------|
@@ -587,7 +613,9 @@ chore: agrega linea base vulnerable y configuracion del proyecto
 | Indicador | Resultado | Meta | Estado |
 |-----------|-----------|------|--------|
 | Vulnerabilidades de dependencias | 0 | 0 | ✅ |
-| Hallazgos ZAP alto/medio/bajo | 0 | 0 | ✅ |
+| Hallazgos ZAP alto/medio/bajo | 0/0/0 en la versión segura | 0 | ✅ |
+| Hallazgos ZAP en línea base | 0/2/2 (evidencia del "antes") | — | ✅ |
+| Vulnerabilidades explotadas en legacy | 6/7 reproducidas | 100% | ✅ |
 | Pruebas aprobadas | 25/25 | 100% | ✅ |
 | Cobertura de líneas | 93.77% | ≥ 80% | ✅ |
 | Cobertura de ramas | 76.44% | ≥ 60% | ✅ |

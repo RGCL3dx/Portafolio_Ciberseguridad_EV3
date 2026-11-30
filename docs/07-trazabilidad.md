@@ -15,6 +15,7 @@ probado y respaldado por evidencia verificable, con historial de commits simple.
 | 4 | Corrección de vulnerabilidades | `app/` con controles y 25 pruebas | `npm test`, `npm run lint`, `npm audit` | `21b0504` |
 | 5 | Pruebas de seguridad en el pipeline | Etapa de pruebas + `test:ci` + JUnit + cobertura | `reports/junit.xml`, `docs/10-verificacion-local.md` | `5a5f6bc` |
 | 6 | OWASP ZAP integrado | `scripts/zap-scan.mjs`, `scripts/zap-gate.mjs`, `zap/automation.yaml`, `zap/rules.tsv` | `docs/04-pruebas-zap.md`, `zap-report.png` | `5a5f6bc` |
+| 6b | Pruebas sobre el código vulnerable | `legacy/vulnerable-app/Dockerfile`, `scripts/legacy-exploit-demo.mjs` | `reports/zap-legacy/`, salida en `docs/10` | `pendiente` |
 | 7 | Monitoreo con Grafana | `monitoring/grafana/` con datasource y dashboard provisionado | `docs/05-monitorizacion.md`, `grafana-dashboard.png` | `33059fe` |
 | 8 | Métricas y alertas | `app/src/metrics.js`, `monitoring/prometheus/alerts.yml` | `/metrics`, Prometheus targets, `prometheus-alerts.png` | `33059fe` |
 | 9 | Generalización del monitoreo | 7 reglas de alerta + paneles de seguridad | `docs/05-monitorizacion.md` | `33059fe` |
@@ -118,7 +119,9 @@ probado y respaldado por evidencia verificable, con historial de commits simple.
 | Auditoría legacy | `reports/dependency/legacy-audit.json` |
 | Auditoría segura | `reports/dependency/app-audit.json` |
 | Inventario | `reports/dependency/app-dependencies.json` |
-| Reporte ZAP | `reports/zap/` (generado) |
+| Reporte ZAP (versión segura) | `reports/zap/` (generado) |
+| Reporte ZAP (línea base) | `reports/zap-legacy/zap-report.json` y `.md` |
+| Explotación controlada legacy | `scripts/legacy-exploit-demo.mjs` (salida en `docs/10`) |
 | Pruebas | `reports/junit.xml` (generado) |
 | Capturas | `docs/evidencias/` |
 | Informe | `docs/08-informe-eva3.md` |

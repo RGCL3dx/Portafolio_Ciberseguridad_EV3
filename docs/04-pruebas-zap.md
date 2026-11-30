@@ -106,6 +106,57 @@ datos de sesión. El propio control genera la alerta; no representa una debilida
 La excepción está declarada en [`zap/rules.tsv`](../zap/rules.tsv) y aplicada en
 la ejecución (`IGNORE: 1`).
 
+### 5.3 Escaneo sobre el código vulnerable (línea base)
+
+Para cumplir el requisito de **ejecutar las pruebas de seguridad sobre el código
+vulnerable**, la aplicación legacy se empaquetó en una imagen aislada
+(`legacy/vulnerable-app/Dockerfile`) y se conectó a la red interna del stack:
+
+```bash
+docker build -t securenotes-legacy:local legacy/vulnerable-app
+docker run -d --name securenotes-legacy --network securenotes_securenet \
+  -p 127.0.0.1:3200:3001 securenotes-legacy:local
+
+ZAP_TARGET=http://securenotes-legacy:3001 \
+ZAP_REPORT_DIR=reports/zap-legacy \
+ZAP_NETWORK=securenotes_securenet \
+node scripts/zap-scan.mjs baseline
+```
+
+Resultado real:
+
+```text
+FAIL-NEW: 0   FAIL-INPROG: 0   WARN-NEW: 4   WARN-INPROG: 0
+INFO: 0       IGNORE: 1       PASS: 63
+OWASP ZAP: 0 altas, 2 medias, 2 bajas, 1 informativas
+```
+
+| Regla | Nombre | Riesgo | Causa |
+|-------|--------|--------|-------|
+| 10055 | CSP: Failure to Define Directive with No Fallback | Medio | Sin CSP ni Helmet |
+| 10098 | Cross-Domain Misconfiguration | Medio | `cors()` abierto |
+| 10037 | Server Leaks Information via `X-Powered-By` | Bajo | Express por defecto |
+| 10063 | Permissions Policy Header Not Set | Bajo | Sin cabecera |
+| 10049 | Non-Storable Content | Informativo | Sin `Cache-Control` |
+
+Los artefactos quedan en `reports/zap-legacy/` (`zap-report.json` y
+`zap-report.md` versionados; HTML regenerable).
+
+> El baseline es un escaneo **pasivo**, por lo que no explota XSS, SQLi ni
+> command injection. Esos hallazgos se evidenciaron con el script
+> `scripts/legacy-exploit-demo.mjs` (ver `docs/03-revision-seguridad.md`).
+
+Comparación línea base vs versión corregida:
+
+| Métrica | Legacy | Segura |
+|---------|--------|--------|
+| Riesgo alto | 0 | 0 |
+| Riesgo medio | 2 | 0 |
+| Riesgo bajo | 2 | 0 |
+| Informativo | 1 | 1 (aceptado) |
+| PASS | 63 | 67 |
+| WARN | 4 | 0 |
+
 ## 6. Escaneo autenticado (Automation Framework)
 
 `zap/automation.yaml` define:

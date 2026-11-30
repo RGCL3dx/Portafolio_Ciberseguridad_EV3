@@ -47,6 +47,7 @@ su regresión.
 | 18 | Cookies inseguras | CWE-614 | A05 | Media | Cookie sin flags | `HttpOnly`, `Secure` en producción, `SameSite=Strict`, `Path=/` | `security.test` |
 | 19 | Fuerza bruta / enumeración | CWE-307 | A07 | Media | Mensajes distintos y sin bloqueo | Mensaje genérico, tiempo constante y rate limit | `auth.test` |
 | 20 | Sin auditoría | CWE-778 | A09 | Media | Sin registros | `audit_log` + logs estructurados + métricas | `admin.test` |
+| 21 | Caída por promesa no capturada | CWE-248 | A05 | Alta | `await axios.get()` sin `try/catch` | Rutas `async` con `next(error)` y manejador global | `security.test` (DNS) |
 
 ## 3. Evidencia de dependencias
 
@@ -85,6 +86,49 @@ Salida real en
 
 Inventario de versiones en
 [`reports/dependency/app-dependencies.json`](../reports/dependency/app-dependencies.json).
+
+### 3.3 Explotación controlada de la línea base
+
+La aplicación legacy se ejecutó en un contenedor aislado, accesible solo por
+`127.0.0.1:3200` y por la red interna de Docker. El script
+[`scripts/legacy-exploit-demo.mjs`](../scripts/legacy-exploit-demo.mjs) reproduce
+los fallos sin depender de MySQL:
+
+```text
+$ LEGACY_BASE_URL=http://127.0.0.1:3200 \
+  LEGACY_INTERNAL_URL=http://127.0.0.1:3001 \
+  node scripts/legacy-exploit-demo.mjs
+
+[VULNERABLE] CORS permisivo (CWE-942): Access-Control-Allow-Origin: *
+[VULNERABLE] XSS reflejado (CWE-79): El cuerpo contiene el script sin escapar (HTTP 200)
+[VULNERABLE] Path traversal (CWE-22): Se obtuvo package.json fuera del directorio permitido (HTTP 200)
+[VULNERABLE] SSRF (CWE-918): El servidor accedió a un recurso interno (HTTP 200)
+[VULNERABLE] Command injection (CWE-78): Se ejecutó "echo ZAP_INJECTED" en el servidor (HTTP 200)
+[NO REPRODUCIDO] JWT alg=none (CWE-347): Token sin firma procesado con HTTP 500
+[VULNERABLE] Prototype pollution (CWE-1321): El endpoint procesa configuraciones con __proto__ (HTTP 200)
+
+Resumen: 6/7 vulnerabilidades reproducidas en la línea base.
+```
+
+> `jsonwebtoken@8.5.0` rechaza el token sin firma con `jwt signature is
+> required` (HTTP 500), pero la configuración sigue siendo insegura al incluir
+> `none` en `algorithms` y no validar emisor/audiencia. En la versión segura se
+> fija `algorithms: ['HS256']` y se añaden `issuer`/`audience`.
+
+Además, durante la prueba se observó una **caída del proceso** al invocar
+`/api/fetch` con un destino inalcanzable: la promesa de `axios` no se captura y
+Node termina con código 1.
+
+```text
+Error: connect ECONNREFUSED 127.0.0.1:3200
+    at TCPConnectWrap.afterConnect (node:net:2083:16)
+  code: 'ECONNREFUSED',
+  ...
+Node.js v24.22.3
+```
+
+Esto se clasifica como **CWE-248** (excepción no capturada) y se corrigió en la
+versión segura con rutas `async` envueltas y un manejador global de errores.
 
 ## 4. Pruebas de seguridad
 
